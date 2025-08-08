@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bloombly
+    env: node
+    plan: free
+    buildCommand: |
+      # unzip the uploaded site into current directory
+      unzip -o bloombly.zip -d .
+      # move into unzipped folder if needed
+      if [ -d bloombly ]; then cd bloombly; fi
+      # install dependencies
+      if [ -f package.json ]; then npm install; fi
+    startCommand: |
+      # start the application
+      if [ -d bloombly ]; then cd bloombly; fi
+      # if next.config.js exists, run next start
+      if [ -f package.json ] && [ -f next.config.js ]; then \
+        npx next start -p $PORT; \
+      else \
+        # fallback: serve static files
+        npx serve -s . -l $PORT; \
+      fi
